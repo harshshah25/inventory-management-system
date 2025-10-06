@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:security="http://www.springframework.org/schema/security"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+          http://www.springframework.org/schema/beans
+          http://www.springframework.org/schema/beans/spring-beans.xsd
+          http://www.springframework.org/schema/security
+          http://www.springframework.org/schema/security/spring-security.xsd">
+
+	<!-- HTTP Security: Stateless + JWT -->
+	<security:http use-expressions="true"
+		create-session="stateless" entry-point-ref="unauthorizedHandler">
+
+		<!-- JWT filter should run before Spring Security checks -->
+		<security:custom-filter
+			ref="jwtAuthenticationFilter" before="FILTER_SECURITY_INTERCEPTOR" />
+
+		<!-- Protect API endpoints -->
+		<security:intercept-url pattern="/api/admin/**"
+			access="hasRole('ADMIN')" />
+		<security:intercept-url
+			pattern="/api/supplier/**" access="hasRole('SUPPLIER')" />
+		<security:intercept-url pattern="/api/auth/**"
+			access="permitAll" />
+
+		<!-- Disable default login/logout since JWT handles auth -->
+		<security:csrf disabled="true" />
+	</security:http>
+
+	<!-- Authentication Manager -->
+	<security:authentication-manager
+		alias="authenticationManager">
+		<security:authentication-provider
+			user-service-ref="customUserDetailsService" />
+	</security:authentication-manager>
+
+	<!-- Beans for JWT + UserDetailsService -->
+	<bean id="jwtTokenUtil" class="com.capstone.security.JwtTokenUtil" />
+
+	<bean id="customUserDetailsService"
+		class="com.capstone.security.CustomUserDetailsService" />
+
+	<bean id="jwtAuthenticationFilter"
+		class="com.capstone.security.JwtAuthenticationFilter">
+		<constructor-arg ref="jwtTokenUtil" />
+		<constructor-arg ref="customUserDetailsService" />
+	</bean>
+
+	<!-- Unauthorized entry point (401 handler) -->
+	<bean id="unauthorizedHandler"
+		class="com.capstone.security.JwtAuthenticationEntryPoint" />
+</beans>
+
