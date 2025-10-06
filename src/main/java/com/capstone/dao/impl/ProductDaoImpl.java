@@ -14,6 +14,8 @@ import javax.persistence.criteria.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Repository
 @Transactional
@@ -84,4 +86,64 @@ public class ProductDaoImpl implements ProductDao {
         return q.getResultList();
         
     }
+//    @Override
+//    @SuppressWarnings("unchecked")
+//    public List<Map<String, Object>> getLowStockProducts() {
+//        String hql = "SELECT new map(p.id as id, p.name as name, p.sku as sku, p.currentStock as quantity, p.minStock as minStock) " +
+//                     "FROM Product p WHERE p.currentStock < p.minStock";
+//        return sessionFactory.getCurrentSession().createQuery(hql).list();
+//    }
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getLowStockProducts() {
+        int minStockThreshold = 5; // default threshold
+        String hql = "SELECT new map(p.id as id, p.name as name, p.sku as sku, p.currentStock as quantity) " +
+                     "FROM Product p WHERE p.currentStock < :minStockThreshold";
+        return sessionFactory.getCurrentSession()
+                             .createQuery(hql)
+                             .setParameter("minStockThreshold", minStockThreshold)
+                             .list();
+    }
+
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getInventoryValueReport() {
+        String hql = "SELECT new map(p.id as id, p.name as name, p.currentStock as quantity, p.price as unitPrice, " +
+                     "(p.currentStock * p.price) as totalValue) FROM Product p";
+        return sessionFactory.getCurrentSession().createQuery(hql).list();
+    }
+
+//    @Override
+//    @SuppressWarnings("unchecked")
+//    public List<Map<String, Object>> getProductsByDateRange(String fromDate, String toDate) {
+//        String hql = "SELECT new map(p.id as id, p.name as name, p.sku as sku, p.currentStock as quantity, p.price as unitPrice) " +
+//                     "FROM Product p WHERE p.createdAt BETWEEN :fromDate AND :toDate";
+//        return sessionFactory.getCurrentSession()
+//                             .createQuery(hql)
+//                             .setParameter("fromDate", java.sql.Date.valueOf(fromDate))
+//                             .setParameter("toDate", java.sql.Date.valueOf(toDate))
+//                             .list();
+//    }
+    
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getProductsByDateRange(String fromDate, String toDate) {
+        LocalDateTime from = LocalDate.parse(fromDate).atStartOfDay();
+        LocalDateTime to = LocalDate.parse(toDate).atTime(23, 59, 59); // end of day
+
+        String hql = "SELECT new map(p.id as id, p.name as name, p.sku as sku, p.currentStock as quantity, p.price as unitPrice) " +
+                     "FROM Product p WHERE p.createdAt BETWEEN :fromDate AND :toDate";
+
+        return sessionFactory.getCurrentSession()
+                             .createQuery(hql)
+                             .setParameter("fromDate", from)
+                             .setParameter("toDate", to)
+                             .list();
+    }
+
+
+    
+    
 }

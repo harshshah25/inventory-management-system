@@ -10,7 +10,7 @@ import java.security.Key;
 @Component
 public class JwtTokenUtil {
     // IMPORTANT: Move key to environment/config in production
-    private final Key key = Keys.hmacShaKeyFor("Replace_With_A_32+_Byte_Secret_Key_At_Least".getBytes());
+    private final static Key key = Keys.hmacShaKeyFor("Replace_With_A_32+_Byte_Secret_Key_At_Least".getBytes());
     private final long jwtExpirationMs = 1000L * 60 * 60 * 6; // 6 hours
 
     public String generateToken(String username, String role){
@@ -24,8 +24,14 @@ public class JwtTokenUtil {
                 .compact();
     }
 
-    public String getUsernameFromToken(String token){
-        return getClaims(token).getSubject();
+    public static String getUsernameFromToken(String token){
+        try {
+			return getClaims(token).getSubject();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        return null;
     }
 
     public String getRoleFromToken(String token){
@@ -42,7 +48,7 @@ public class JwtTokenUtil {
         }
     }
 
-    private Claims getClaims(String token){
+    public static Claims getClaims(String token){
         return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
     }
 }
