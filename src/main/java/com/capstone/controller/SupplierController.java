@@ -1,68 +1,13 @@
-//package com.capstone.controller;
-//
-//
-//import com.capstone.dto.ProductDTO;
-//import com.capstone.dto.SupplierDTO;
-//import com.capstone.model.Supplier;
-//import com.capstone.service.SupplierService;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.security.access.prepost.PreAuthorize;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.*;
-//
-//import java.util.List;
-//
-//@RestController
-//@RequestMapping("/api/suppliers")
-//public class SupplierController {
-//
-//    private final SupplierService supplierService;
-//
-//    @Autowired
-//    public SupplierController(SupplierService supplierService) {
-//        this.supplierService = supplierService;
-//    }
-//
-//    @GetMapping
-//    public ResponseEntity<List<SupplierDTO>> getAllSuppliers() {
-//        return ResponseEntity.ok(supplierService.getAllSuppliers());
-//    }
-//
-//    @GetMapping("/{id}")
-//    public ResponseEntity<SupplierDTO> getSupplierById(@PathVariable Long id) {
-//        return ResponseEntity.ok(supplierService.getSupplierById(id));
-//    }
-//
-//    @PostMapping
-//    public ResponseEntity<SupplierDTO> createSupplier(@RequestBody SupplierDTO supplierDTO) {
-//        return ResponseEntity.ok(supplierService.createSupplier(supplierDTO));
-//    }
-//
-//    @PutMapping("/{id}")
-//    public ResponseEntity<SupplierDTO> updateSupplier(@PathVariable Long id, @RequestBody SupplierDTO supplierDTO) {
-//        return ResponseEntity.ok(supplierService.updateSupplier(id, supplierDTO));
-//    }
-//
-//    @DeleteMapping("/{id}")
-//    public ResponseEntity<Void> deleteSupplier(@PathVariable Long id) {
-//        supplierService.deleteSupplier(id);
-//        return ResponseEntity.noContent().build();
-//    }
-//
-//    @GetMapping("/{id}/products")
-//    public ResponseEntity<List<ProductDTO>> getProductsBySupplier(@PathVariable Long id) {
-//        return ResponseEntity.ok(supplierService.getProductsBySupplier(id));
-//    }
-//}
-
-
-
 package com.capstone.controller;
 
 import com.capstone.dto.SupplierDTO;
+import com.capstone.model.User;
+import com.capstone.security.JwtTokenUtil;
 import com.capstone.dto.InventoryDTO;
 import com.capstone.dto.ProductDTO;
 import com.capstone.service.SupplierService;
+import com.capstone.service.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity; // Import ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -71,6 +16,9 @@ import org.springframework.http.HttpStatus; // Import HttpStatus
 
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
+
+
 @RestController
 @RequestMapping("/api")
 public class SupplierController {
@@ -78,21 +26,21 @@ public class SupplierController {
     @Autowired
     private SupplierService supplierService;
 
-    // --- Public/General Read Access (Used by ADMIN or SUPPLIER to view all or self) ---
+    @Autowired
+    private UserService userService;
 
     @GetMapping("/suppliers")
     @PreAuthorize("hasAnyRole('ADMIN','SUPPLIER')")
     public ResponseEntity<List<SupplierDTO>> getAllSuppliers() {
-        // Return 200 OK
         return ResponseEntity.ok(supplierService.getAllSuppliers());
     }
-
+    
+    
+    
+    
     @GetMapping("/suppliers/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','SUPPLIER')")
     public ResponseEntity<SupplierDTO> getSupplier(@PathVariable Long id) {
-        // Assuming service throws exception or returns null if not found, 
-        // which would be handled by a global exception handler.
-        // For simplicity, we directly return the service result with 200 OK.
         SupplierDTO supplier = supplierService.getSupplierById(id);
         if (supplier == null) {
              return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -127,11 +75,39 @@ public class SupplierController {
     }
     
  // --- Supplier Inventory Overview (for Supplier Portal) ---
+
+
     @GetMapping("/supplier/inventory")
-    public ResponseEntity<List<InventoryDTO>> getSupplierInventory(@RequestParam(required = false) Long productId) {
-        Long supplierId = 1L; // later replace with session-based supplierId
-        return ResponseEntity.ok(supplierService.getInventoryBySupplier(supplierId, productId));
+    @PreAuthorize("hasRole('SUPPLIER')")
+    public ResponseEntity<List<InventoryDTO>> getSupplierInventory(
+            @RequestParam(required = false) Long productId,
+            HttpServletRequest request) {
+
+        try {
+            String header = request.getHeader("Authorization");
+            if (header == null || !header.startsWith("Bearer ")) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+            String token = header.replace("Bearer ", "");
+
+            String username = JwtTokenUtil.getUsernameFromToken(token);
+
+            // ✅ Use UserService instead
+            User user = userService.findByUsername(username);
+            if (user == null || user.getSupplier() == null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
+            Long supplierId = user.getSupplier().getId();
+            List<InventoryDTO> inventory = supplierService.getInventoryBySupplier(supplierId, productId);
+            return ResponseEntity.ok(inventory);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
+
 
     
 	@GetMapping("/{id}/products")
@@ -139,3 +115,8 @@ public class SupplierController {
 		return ResponseEntity.ok(supplierService.getProductsBySupplier(id));
 	}
 }
+
+
+
+
+

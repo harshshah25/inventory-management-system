@@ -1,112 +1,3 @@
-<%--
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
-<%@ include file="/WEB-INF/views/common/header.jsp" %>
-
-<link rel="stylesheet" href="<c:url value='/resources/css/home.css'/>" />
-
-<div class="container">
-  <h2>Supplier Dashboard</h2>
-
-  <section>
-    <button id="showAdd">Add Product</button>
-    <div id="addForm" style="display:none;margin-top:10px">
-      <input id="p_name" placeholder="Name" />
-      <input id="p_sku" placeholder="SKU" />
-      <input id="p_price" placeholder="Price" type="number" step="0.01" />
-      <textarea id="p_desc" placeholder="Description"></textarea>
-      <button id="createBtn">Create</button>
-    </div>
-  </section>
-
-  <section>
-    <h3>Your Products</h3>
-    <table id="productTable">
-      <thead><tr><th>Name</th><th>SKU</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </section>
-</div>
-
-<%@ include file="/WEB-INF/views/fragments/footer.jsp" %>
-
-<script>
-const apiBase = window.location.origin + '<c:url value="/api" />';
-const token = localStorage.getItem('jwt');
-
-function authHeaders() {
-  return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
-}
-
-async function loadProducts() {
-  // GET /api/products?supplierId=...  (the backend returns all products; server will filter by supplier in service if needed)
-  const res = await fetch('/inventory-management/api/products', { headers: { 'Authorization': 'Bearer ' + token } });
-  const list = await res.json();
-  // filter server-side might already give only supplier products; if not, UI can show all or filter by supplier id if available.
-  const tbody = document.querySelector('#productTable tbody');
-  tbody.innerHTML = '';
-  list.forEach(p => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${p.name}</td><td>${p.sku}</td><td>${p.price}</td><td>${p.currentStock}</td>
-                    <td>
-                      <button onclick="editProduct(${p.id})">Edit</button>
-                      <button onclick="deleteProduct(${p.id})">Delete</button>
-                    </td>`;
-    tbody.appendChild(tr);
-  });
-}
-
-document.getElementById('showAdd').addEventListener('click', () => {
-  document.getElementById('addForm').style.display = document.getElementById('addForm').style.display === 'none' ? 'block' : 'none';
-});
-
-document.getElementById('createBtn').addEventListener('click', async () => {
-  const data = {
-    name: document.getElementById('p_name').value,
-    sku: document.getElementById('p_sku').value,
-    description: document.getElementById('p_desc').value,
-    price: parseFloat(document.getElementById('p_price').value)
-  };
-  const res = await fetch('/inventory-management/api/supplier/products', {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify(data)
-  });
-  if(res.ok) {
-    alert('Created');
-    loadProducts();
-    document.getElementById('addForm').reset;
-  } else {
-    alert('Create failed: ' + res.status);
-  }
-});
-
-async function editProduct(id) {
-  const newName = prompt("New name (leave blank to keep)");
-  if(newName === null) return;
-  const newPrice = prompt("New price (leave blank to keep)");
-  const dto = {};
-  if(newName) dto.name = newName;
-  if(newPrice) dto.price = parseFloat(newPrice);
-  const res = await fetch(`/inventory-management/api/supplier/products/${id}`, {
-    method: 'PUT',
-    headers: authHeaders(),
-    body: JSON.stringify(dto)
-  });
-  if(res.ok) { loadProducts(); } else alert('Update failed');
-}
-
-async function deleteProduct(id) {
-  // suppliers shouldn't delete via provided API (delete is admin-only). If you want supplier delete, backend must allow.
-  alert('Delete is admin-only per spec.');
-}
-
-loadProducts();
-</script>
-
---%>
-
-
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ include file="/WEB-INF/views/common/header.jsp" %>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -187,7 +78,7 @@ loadProducts();
         max-width: 1400px;
         margin: 0 auto;
     }
-    
+  <%--  
     .welcome-section {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -196,7 +87,17 @@ loadProducts();
         margin-bottom: 30px;
         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
-    
+   --%>
+   
+   
+   .welcome-section {
+	    background: linear-gradient(135deg, #00bfa5 0%, #ffb74d 100%);
+	    color: white;
+	    padding: 30px;
+	    border-radius: 12px;
+	    margin-bottom: 30px;
+	    box-shadow: 0 4px 15px rgba(0, 191, 165, 0.3);
+	} 
     .welcome-section h1 {
         margin: 0 0 10px 0;
         font-size: 1.8rem;
@@ -442,10 +343,7 @@ loadProducts();
         <div class="page-title">Supplier Dashboard</div>
     </div>
     <div class="nav-right">
-        <i class="fas fa-search" style="color: #7F8C8D; cursor: pointer;"></i>
-        <i class="fas fa-bell" style="color: #7F8C8D; cursor: pointer;"></i>
         <div class="user-info">
-            <div class="user-avatar" id="user-avatar">S</div>
             <span id="username-display">Supplier</span>
         </div>
     </div>
@@ -580,6 +478,7 @@ $(document).ready(function() {
     });
 });
 
+<%--
 function getCurrentUser() {
     $.ajax({
         url: '/inventory-management/api/user/current',
@@ -599,7 +498,32 @@ function getCurrentUser() {
         }
     });
 }
+--%>
 
+function getCurrentUser() {
+    const token = localStorage.getItem('jwtToken');
+    $.ajax({
+        url: '/inventory-management/api/user/current',
+        type: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        },
+        success: function(user) {
+            if (user && user.supplier) {
+                currentSupplierId = user.supplier.id;
+                var supplierName = user.supplier.name || 'Supplier';
+                $('#supplier-name').text(supplierName);
+                $('#username-display').text(user.username);
+                $('#user-avatar').text(user.username.charAt(0).toUpperCase());
+            }
+        },
+        error: function() {
+            console.log('User info not available');
+        }
+    });
+}
+
+<%--
 function loadSupplierProducts() {
     $.ajax({
         url: '/inventory-management/api/supplier/products',
@@ -616,7 +540,28 @@ function loadSupplierProducts() {
         }
     });
 }
+--%>
 
+function loadSupplierProducts() {
+    const token = localStorage.getItem('jwtToken');
+    $.ajax({
+        url: '/inventory-management/api/supplier/products',
+        type: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        },
+        success: function(products) {
+            allProducts = products;
+            updateStats(products);
+            renderProductsTable(products);
+            renderLowStockTable(products);
+        },
+        error: function(xhr) {
+            $('#products-table').html('<tr><td colspan="6" style="text-align: center; color: var(--danger-red);">Error loading products: ' +
+                (xhr.responseJSON ? xhr.responseJSON.message : 'Server error') + '</td></tr>');
+        }
+    });
+}
 function updateStats(products) {
     var total = products.length;
     var inStock = products.filter(function(p) { return p.currentStock > 10; }).length;

@@ -1,89 +1,3 @@
-<%--
-
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Register - Inventory Management</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef2f7;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            width: 450px;
-            margin: 80px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #333;
-        }
-        input[type=text], input[type=password] {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 15px 0;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-        }
-        select {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 15px 0;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #28a745;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #1e7e34;
-        }
-        .link {
-            text-align: center;
-            margin-top: 15px;
-        }
-        .link a {
-            color: #007bff;
-            text-decoration: none;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <h2>Register</h2>
-    <form method="post" action="${pageContext.request.contextPath}/api/auth/register">
-        <input type="text" name="username" placeholder="Choose Username" required>
-        <input type="password" name="password" placeholder="Choose Password" required>
-        <select name="role" required>
-            <option value="">Select Role</option>
-            <option value="ADMIN">Admin</option>
-            <option value="SUPPLIER">Supplier</option>
-        </select>
-        <button type="submit">Register</button>
-    </form>
-    <div class="link">
-        <p>Already have an account? <a href="${pageContext.request.contextPath}/login">Login</a></p>
-    </div>
-</div>
-</body>
-</html>
-
---%>
-
-
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
@@ -345,10 +259,6 @@
                     <div class="form-group">
                         <label for="firstName">First name</label>
                         <input type="text" id="firstName" name="firstName" placeholder="Enter your name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="lastName">Last name</label>
-                        <input type="text" id="lastName" name="lastName" placeholder="minimum 6 characters" required>
                     </div>
                 </div>
 

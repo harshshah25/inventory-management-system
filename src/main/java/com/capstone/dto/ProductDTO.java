@@ -1,5 +1,7 @@
 package com.capstone.dto;
 
+import java.time.LocalDateTime;
+
 public class ProductDTO {
 	
     private Long id;
@@ -9,6 +11,11 @@ public class ProductDTO {
     private Double price;
     private Integer currentStock;
     private Long supplierId;
+    
+    private String supplierName;
+    private Integer version;
+    private LocalDateTime createdAt;
+
 	
     public Long getId() {
 		return id;
@@ -53,6 +60,31 @@ public class ProductDTO {
 		this.supplierId = supplierId;
 	}
     
+	
+	
+	public String getSupplierName() {
+        return supplierName;
+    }
+
+    public void setSupplierName(String supplierName) {
+        this.supplierName = supplierName;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
     
     
 }

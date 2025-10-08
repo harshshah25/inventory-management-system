@@ -15,12 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
+
 @Service
 @Transactional
 public class SupplierServiceImpl implements SupplierService {
 
     private final SupplierDao supplierDao; //final
-
+    
     @Autowired
     public SupplierServiceImpl(SupplierDao supplierDao) {
         this.supplierDao = supplierDao;
@@ -46,6 +48,8 @@ public class SupplierServiceImpl implements SupplierService {
     public List<InventoryDTO> getInventoryBySupplier(Long supplierId, Long productId) {
         return supplierDao.fetchInventoryForSupplier(supplierId, productId);
     }
+    
+    
 
 
     @Override

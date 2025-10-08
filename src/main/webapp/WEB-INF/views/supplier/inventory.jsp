@@ -160,9 +160,14 @@ $(document).ready(function() {
 let inventoryData = [];
 
 function loadInventory() {
+    const jwtToken = localStorage.getItem('jwtToken'); // get JWT from localStorage
+
     $.ajax({
         url: '/inventory-management/api/supplier/inventory',
         method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + jwtToken  // attach token
+        },
         success: function(data) {
             inventoryData = data;
             renderInventory(data);

@@ -3,6 +3,9 @@ package com.capstone.service.impl;
 import com.capstone.dao.ProductDao;
 import com.capstone.model.Product;
 import com.capstone.service.ProductService;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import com.capstone.model.Supplier;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,7 +20,10 @@ import java.util.Map;
 public class ProductServiceImpl implements ProductService {
 	@Autowired
 	private ProductDao productDao;
-
+	
+	@PersistenceContext
+    private EntityManager entityManager;
+	
 	@Override
 	public Product getById(Long id) {
 		return productDao.findById(id);
@@ -30,6 +36,11 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public void createOrUpdate(Product product) {
+		
+		if (product.getSupplier() != null && product.getSupplier().getId() != null) {
+            Supplier managedSupplier = entityManager.getReference(Supplier.class, product.getSupplier().getId());
+            product.setSupplier(managedSupplier);
+        }
 		productDao.save(product);
 	}
 

@@ -4,6 +4,7 @@ package com.capstone.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -33,7 +34,8 @@ public class PageController {
     }
     
     @GetMapping("/supplier/products/{id}/edit")
-    public String supplierEditProductPage() {
+    public String supplierEditProductPage(@PathVariable Long id, Model model) {
+        model.addAttribute("productId", id);
         return "supplier/editProduct";
     }
     

@@ -1,209 +1,3 @@
-<%--
-<%@ include file="/WEB-INF/views/fragments/header.jsp" %>
-<h2>Admin Dashboard</h2>
-
-<section id="products">
-    <h3>Products</h3>
-    <table id="productTable">
-        <thead>
-            <tr><th>Name</th><th>SKU</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</section>
-
-<section id="suppliers">
-    <h3>Suppliers</h3>
-    <table id="supplierTable">
-        <thead>
-            <tr><th>Name</th><th>Email</th><th>Actions</th></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</section>
-
-<script>
-const token = localStorage.getItem("jwt");
-
-function loadProducts() {
-    $.ajax({
-        url: "${pageContext.request.contextPath}/api/product",
-        headers: { "Authorization": "Bearer " + token },
-        success: function(data) {
-            let rows = "";
-            data.forEach(p => {
-                rows += `<tr>
-                    <td>${p.name}</td>
-                    <td>${p.sku}</td>
-                    <td>${p.price}</td>
-                    <td>${p.stockQuantity}</td>
-                    <td>
-                        <button onclick="deleteProduct(${p.id})">Delete</button>
-                    </td>
-                </tr>`;
-            });
-            $("#productTable tbody").html(rows);
-        }
-    });
-}
-
-function loadSuppliers() {
-    $.ajax({
-        url: "${pageContext.request.contextPath}/api/supplier",
-        headers: { "Authorization": "Bearer " + token },
-        success: function(data) {
-            let rows = "";
-            data.forEach(s => {
-                rows += `<tr>
-                    <td>${s.name}</td>
-                    <td>${s.email}</td>
-                    <td>
-                        <button onclick="deleteSupplier(${s.id})">Delete</button>
-                    </td>
-                </tr>`;
-            });
-            $("#supplierTable tbody").html(rows);
-        }
-    });
-}
-
-function deleteProduct(id){
-    $.ajax({
-        url: "${pageContext.request.contextPath}/api/product/" + id,
-        method: "DELETE",
-        headers: { "Authorization": "Bearer " + token },
-        success: loadProducts
-    });
-}
-
-function deleteSupplier(id){
-    $.ajax({
-        url: "${pageContext.request.contextPath}/api/supplier/" + id,
-        method: "DELETE",
-        headers: { "Authorization": "Bearer " + token },
-        success: loadSuppliers
-    });
-}
-
-$(document).ready(() => {
-    loadProducts();
-    loadSuppliers();
-});
-</script>
-<%@ include file="/WEB-INF/views/fragments/footer.jsp" %>
---%>
-
-
-
-<%--
-
-<%@ include file="/WEB-INF/views/fragments/header.jsp" %>
-<link rel="stylesheet" href="<c:url value='/WEB-INF/views/css/home.css' />">
-
-<div class="container">
-  <h2>Admin Dashboard</h2>
-
-  <section id="products">
-    <h3>Products</h3>
-    <table id="adminProductsTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>SKU</th>
-          <th>Price</th>
-          <th>Stock</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </section>
-
-  <section id="adjustInventory">
-    <h3>Adjust Inventory</h3>
-    <form id="adjustForm">
-      <select id="productSelect"></select>
-      <input type="number" id="quantity" placeholder="Quantity to adjust">
-      <button type="submit">Adjust</button>
-    </form>
-  </section>
-
-  <section id="suppliers">
-    <h3>Suppliers</h3>
-    <table id="adminSuppliersTable">
-      <thead>
-        <tr><th>Name</th><th>Email</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </section>
-</div>
-
-<%@ include file="/WEB-INF/views/fragments/footer.jsp" %>
-
-<script>
-const token = localStorage.getItem('jwt');
-
-async function loadProducts() {
-  const res = await fetch('/inventory-management/api/products', {
-    headers: { 'Authorization': 'Bearer ' + token }
-  });
-  const products = await res.json();
-
-  const tbody = document.querySelector("#adminProductsTable tbody");
-  const select = document.getElementById("productSelect");
-  tbody.innerHTML = ''; select.innerHTML = '';
-  products.forEach(p => {
-    tbody.innerHTML += `<tr>
-      <td>${p.name}</td><td>${p.sku}</td><td>${p.price}</td><td>${p.currentStock}</td>
-      <td><button onclick="deleteProduct(${p.id})">Delete</button></td>
-    </tr>`;
-    select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-  });
-}
-
-async function deleteProduct(id){
-  if(confirm("Delete this product?")){
-    await fetch(`/inventory-management/api/admin/products/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    loadProducts();
-  }
-}
-
-document.getElementById('adjustForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const dto = {
-    productId: parseInt(productSelect.value),
-    quantityChange: parseInt(quantity.value)
-  };
-  const res = await fetch('/inventory-management/api/admin/inventory/adjust', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-    body: JSON.stringify(dto)
-  });
-  if (res.ok) { alert('Stock adjusted!'); loadProducts(); }
-});
-
-async function loadSuppliers(){
-  const res = await fetch('/inventory-management/api/suppliers', {
-    headers: { 'Authorization': 'Bearer ' + token }
-  });
-  const data = await res.json();
-  const tbody = document.querySelector("#adminSuppliersTable tbody");
-  tbody.innerHTML = '';
-  data.forEach(s => {
-    tbody.innerHTML += `<tr><td>${s.name}</td><td>${s.email}</td></tr>`;
-  });
-}
-
-loadProducts();
-loadSuppliers();
-</script>
-
---%>
-
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ include file="/WEB-INF/views/common/header.jsp" %>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -300,10 +94,6 @@ loadSuppliers();
 		</div>
 	</div>
 
-	<div style="margin-top: 10px;">
-  <h1 style="margin: 0;">Admin Dashboard</h1>
-  <p style="color: #858796; margin-top: 5px;">Welcome back, Administrator</p>
-</div>
 	
 
 	<div class="stats-row">
@@ -340,32 +130,7 @@ loadSuppliers();
 				</div>
 			</div>
 
-			<div class="card">
-				<div class="card-header">
-					<h6>
-						<i class="fas fa-history"></i> Recent Changes
-					</h6>
-				</div>
-				<div class="card-body">
-					<div class="table-container">
-						<table>
-							<thead>
-								<tr>
-									<th>Product</th>
-									<th>Type</th>
-									<th>Qty</th>
-									<th>Result</th>
-								</tr>
-							</thead>
-							<tbody id="recent-changes">
-								<tr>
-									<td colspan="4" style="text-align: center;">Loading...</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
+			
 		</div>
 
 		<div>
@@ -554,7 +319,7 @@ function renderChart(products) {
     var ctx = document.getElementById('inventoryChart').getContext('2d');
     var data = {};
     products.forEach(function(p) {
-        var sup = (p.supplier && p.supplier.name) ? p.supplier.name : 'Unknown';
+        var sup = (p.supplier && p.supplier.companyName) ? p.supplier.companyName : 'Unknown';
         if (!data[sup]) data[sup] = {in: 0, low: 0, out: 0};
         if (p.currentStock === 0) data[sup].out++;
         else if (p.currentStock <= 10) data[sup].low++;
