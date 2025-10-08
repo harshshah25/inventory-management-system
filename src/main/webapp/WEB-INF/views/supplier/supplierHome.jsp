@@ -383,10 +383,7 @@
             <i class="fas fa-box-open"></i>
             <span>My Products</span>
         </a>
-        <a href="/inventory-management/supplier/inventory" class="action-btn">
-            <i class="fas fa-chart-line"></i>
-            <span>View Inventory Status</span>
-        </a>
+
         <a href="/inventory-management/supplier/profile" class="action-btn">
             <i class="fas fa-user-cog"></i>
             <span>Account Settings</span>

@@ -413,7 +413,6 @@ function renderProducts(products) {
             '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>' +
             '<td><div class="action-btns">' +
             '<a href="/inventory-management/supplier/products/' + p.id + '/edit" class="btn-action btn-edit"><i class="fas fa-edit"></i> Edit</a>' +
-            '<a href="/inventory-management/supplier/inventory?productId=' + p.id + '" class="btn-action btn-view"><i class="fas fa-chart-bar"></i> View</a>' +
             '</div></td>' +
             '</tr>';
         tbody.append(row);

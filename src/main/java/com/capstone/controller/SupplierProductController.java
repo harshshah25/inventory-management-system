@@ -84,7 +84,11 @@ public class SupplierProductController {
             
             productService.createOrUpdate(product);
             
-            ProductDTO responseDTO = convertToDTO(product);
+            String supplierName = product.getSupplier().getName();
+            Long supplierId = product.getSupplier().getId();
+
+            
+            ProductDTO responseDTO = convertToDTO(product, supplierId, supplierName);
             
             return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
             
@@ -141,8 +145,10 @@ public class SupplierProductController {
             existingProduct.setCurrentStock(productDTO.getCurrentStock() != null ? productDTO.getCurrentStock() : 0);
             
             productService.createOrUpdate(existingProduct);
-            
-            ProductDTO responseDTO = convertToDTO(existingProduct);
+            String supplierName = existingProduct.getSupplier().getName();
+            Long supplierId = existingProduct.getSupplier().getId();
+
+            ProductDTO responseDTO = convertToDTO(existingProduct, supplierId, supplierName);
             
             return ResponseEntity.ok(responseDTO);
             
@@ -153,7 +159,7 @@ public class SupplierProductController {
         }
     }
     
-    private ProductDTO convertToDTO(Product product) {
+    private ProductDTO convertToDTO(Product product, Long supplierId, String supplierName) {
         ProductDTO dto = new ProductDTO();
         dto.setId(product.getId());
         dto.setName(product.getName());
