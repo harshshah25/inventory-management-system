@@ -204,7 +204,7 @@ $(document).ready(function() {
             currentStock: parseInt($('#currentStock').val()) || 0
         };
 
-        let url = '/inventory-management/api/supplier/products';
+        let url = '/inventory-management/api/supplier/products/new';
         let method = 'POST';
 
         // If ID exists, use PUT for update
@@ -221,7 +221,7 @@ $(document).ready(function() {
             success: function(response) {
                 $('#message').html('<div class="success-msg">Product saved successfully!</div>');
                 setTimeout(function() {
-                    window.location.href = '/inventory-management/supplier/products';
+                    window.location.href = '/inventory-management/supplier/products/new';
                 }, 1200);
             },
             error: function(xhr) {
@@ -246,4 +246,5 @@ $(document).ready(function() {
         $('#formTitle').text('Edit Product');
     }
 });
+
 </script>

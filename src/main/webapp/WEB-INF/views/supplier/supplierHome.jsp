@@ -187,7 +187,7 @@ loadProducts();
         max-width: 1400px;
         margin: 0 auto;
     }
-    
+  <%--  
     .welcome-section {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -196,7 +196,17 @@ loadProducts();
         margin-bottom: 30px;
         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
-    
+   --%>
+   
+   
+   .welcome-section {
+	    background: linear-gradient(135deg, #00bfa5 0%, #ffb74d 100%);
+	    color: white;
+	    padding: 30px;
+	    border-radius: 12px;
+	    margin-bottom: 30px;
+	    box-shadow: 0 4px 15px rgba(0, 191, 165, 0.3);
+	} 
     .welcome-section h1 {
         margin: 0 0 10px 0;
         font-size: 1.8rem;
@@ -442,10 +452,7 @@ loadProducts();
         <div class="page-title">Supplier Dashboard</div>
     </div>
     <div class="nav-right">
-        <i class="fas fa-search" style="color: #7F8C8D; cursor: pointer;"></i>
-        <i class="fas fa-bell" style="color: #7F8C8D; cursor: pointer;"></i>
         <div class="user-info">
-            <div class="user-avatar" id="user-avatar">S</div>
             <span id="username-display">Supplier</span>
         </div>
     </div>
@@ -580,6 +587,7 @@ $(document).ready(function() {
     });
 });
 
+<%--
 function getCurrentUser() {
     $.ajax({
         url: '/inventory-management/api/user/current',
@@ -599,7 +607,32 @@ function getCurrentUser() {
         }
     });
 }
+--%>
 
+function getCurrentUser() {
+    const token = localStorage.getItem('jwtToken');
+    $.ajax({
+        url: '/inventory-management/api/user/current',
+        type: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        },
+        success: function(user) {
+            if (user && user.supplier) {
+                currentSupplierId = user.supplier.id;
+                var supplierName = user.supplier.name || 'Supplier';
+                $('#supplier-name').text(supplierName);
+                $('#username-display').text(user.username);
+                $('#user-avatar').text(user.username.charAt(0).toUpperCase());
+            }
+        },
+        error: function() {
+            console.log('User info not available');
+        }
+    });
+}
+
+<%--
 function loadSupplierProducts() {
     $.ajax({
         url: '/inventory-management/api/supplier/products',
@@ -616,7 +649,28 @@ function loadSupplierProducts() {
         }
     });
 }
+--%>
 
+function loadSupplierProducts() {
+    const token = localStorage.getItem('jwtToken');
+    $.ajax({
+        url: '/inventory-management/api/supplier/products',
+        type: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + token
+        },
+        success: function(products) {
+            allProducts = products;
+            updateStats(products);
+            renderProductsTable(products);
+            renderLowStockTable(products);
+        },
+        error: function(xhr) {
+            $('#products-table').html('<tr><td colspan="6" style="text-align: center; color: var(--danger-red);">Error loading products: ' +
+                (xhr.responseJSON ? xhr.responseJSON.message : 'Server error') + '</td></tr>');
+        }
+    });
+}
 function updateStats(products) {
     var total = products.length;
     var inStock = products.filter(function(p) { return p.currentStock > 10; }).length;

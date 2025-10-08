@@ -161,7 +161,7 @@ let inventoryData = [];
 
 function loadInventory() {
     $.ajax({
-        url: '/inventory-management/api/supplier/inventory',
+        url: '/inventory-management/supplier/inventory',
         method: 'GET',
         success: function(data) {
             inventoryData = data;

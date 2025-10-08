@@ -346,10 +346,6 @@
                         <label for="firstName">First name</label>
                         <input type="text" id="firstName" name="firstName" placeholder="Enter your name" required>
                     </div>
-                    <div class="form-group">
-                        <label for="lastName">Last name</label>
-                        <input type="text" id="lastName" name="lastName" placeholder="minimum 6 characters" required>
-                    </div>
                 </div>
 
                 <div class="form-row">

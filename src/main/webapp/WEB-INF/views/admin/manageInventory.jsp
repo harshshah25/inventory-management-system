@@ -428,42 +428,7 @@
         </div>
     </div>
 
-    <!-- Recent Adjustments -->
-    <div class="card full-width-card">
-        <div class="card-header success">
-            <i class="fas fa-history"></i> Recent Adjustments
-            <div style="margin-left: auto;">
-                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="loadRecentAdjustments()">
-                    <i class="fas fa-sync-alt"></i> Refresh
-                </button>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date & Time</th>
-                            <th>Product</th>
-                            <th>Type</th>
-                            <th>Quantity</th>
-                            <th>Result Stock</th>
-                            <th>Changed By</th>
-                            <th>Note</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adjustments-table">
-                        <tr>
-                            <td colspan="7" style="text-align: center; padding: 40px;">
-                                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #858796;"></i>
-                                <div style="margin-top: 10px; color: #858796;">Loading adjustments...</div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    
 </div>
 
 <script>
@@ -471,221 +436,171 @@ var allProducts = [];
 var selectedProductId = null;
 
 $(document).ready(function() {
-    loadProducts();
-    loadRecentAdjustments();
-    
-    // Change type selector
-    $('.type-option').click(function() {
-        $('.type-option').removeClass('selected');
-        $(this).addClass('selected');
-        $('#change-type').val($(this).data('type'));
-    });
-    
-    // Product selection
-    $('#product-select').change(function() {
-        var productId = $(this).val();
-        if (productId) {
-            selectedProductId = productId;
-            var product = allProducts.find(function(p) { return p.id == productId; });
-            if (product) {
-                $('#current-stock-value').text(product.currentStock);
-                $('#current-stock-display').slideDown();
-            }
-        } else {
-            $('#current-stock-display').slideUp();
-        }
-    });
-    
-    // Form submission
-    $('#adjust-form').submit(function(e) {
-        e.preventDefault();
-        adjustInventory();
-    });
-});
 
-function loadProducts() {
-    $.ajax({
-        url: '/inventory-management/api/products?limit=1000',
-        type: 'GET',
-        success: function(products) {
-            allProducts = products;
-            renderProductDropdown(products);
-            updateStats(products);
-        },
-        error: function() {
-            showMessage('Error loading products', 'danger');
-        }
-    });
-}
+		$.ajaxSetup({
+			beforeSend : function(xhr) {
+				const token = localStorage.getItem('jwtToken');
+				if (token) {
+					xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+				} else {
+					console.warn('No JWT token found in localStorage');
+				}
+			}
+		});
 
-function renderProductDropdown(products) {
-    var select = $('#product-select');
-    select.html('<option value="">-- Select a Product --</option>');
-    
-    products.forEach(function(p) {
-        var stockInfo = ' (Stock: ' + p.currentStock + ')';
-        select.append('<option value="' + p.id + '">' + 
-                     escapeHtml(p.name) + ' - ' + escapeHtml(p.sku) + stockInfo + 
-                     '</option>');
-    });
-}
+		loadProducts();
 
-function updateStats(products) {
-    var total = products.length;
-    var low = products.filter(function(p) { return p.currentStock <= 10; }).length;
-    $('#stat-total').text(total);
-    $('#stat-low').text(low);
-}
+		// Change type selector
+		$('.type-option').click(function() {
+			$('.type-option').removeClass('selected');
+			$(this).addClass('selected');
+			$('#change-type').val($(this).data('type'));
+		});
 
-function refreshProducts() {
-    loadProducts();
-    showMessage('Products refreshed!', 'success');
-}
+		// Product selection
+		$('#product-select').change(function() {
+			var productId = $(this).val();
+			if (productId) {
+				selectedProductId = productId;
+				var product = allProducts.find(function(p) {
+					return p.id == productId;
+				});
+				if (product) {
+					$('#current-stock-value').text(product.currentStock);
+					$('#current-stock-display').slideDown();
+				}
+			} else {
+				$('#current-stock-display').slideUp();
+			}
+		});
 
-function adjustInventory() {
-    var productId = $('#product-select').val();
-    var changeType = $('#change-type').val();
-    var quantity = $('#quantity').val();
-    var note = $('#note').val();
-    
-    if (!productId) {
-        showMessage('Please select a product', 'danger');
-        return;
-    }
-    
-    if (!changeType) {
-        showMessage('Please select a change type', 'danger');
-        return;
-    }
-    
-    if (!quantity || quantity < 0) {
-        showMessage('Please enter a valid quantity', 'danger');
-        return;
-    }
-    
-    var data = {
-        productId: parseInt(productId),
-        changeType: changeType,
-        quantity: parseInt(quantity),
-        note: note
-    };
-    
-    $.ajax({
-        url: '/inventory-management/api/admin/inventory/manageInventory',
-        type: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify(data),
-        success: function(result) {
-            showMessage('Stock adjusted successfully! New stock: ' + result.resultingStock, 'success');
-            
-            // Reset form
-            $('#adjust-form')[0].reset();
-            $('.type-option').removeClass('selected');
-            $('#current-stock-display').slideUp();
-            
-            // Reload data
-            loadProducts();
-            loadRecentAdjustments();
-        },
-        error: function(xhr) {
-            var errorMsg = 'Error adjusting inventory';
-            if (xhr.responseJSON && xhr.responseJSON.message) {
-                errorMsg = xhr.responseJSON.message;
-            }
-            showMessage(errorMsg, 'danger');
-        }
-    });
-}
+		// Form submission
+		$('#adjust-form').submit(function(e) {
+			e.preventDefault();
+			adjustInventory();
+		});
+	});
 
-function loadRecentAdjustments() {
-    // Get recent adjustments from all products
-    if (allProducts.length === 0) {
-        setTimeout(loadRecentAdjustments, 1000);
-        return;
-    }
-    
-    var adjustments = [];
-    var promises = [];
-    
-    // Fetch history for first 10 products
-    allProducts.slice(0, 10).forEach(function(product) {
-        var promise = $.ajax({
-            url: '/inventory-management/api/admin/inventory/' + product.id + '/history',
-            type: 'GET'
-        }).then(function(records) {
-            records.forEach(function(record) {
-                record.productName = product.name;
-                adjustments.push(record);
-            });
-        });
-        promises.push(promise);
-    });
-    
-    $.when.apply($, promises).done(function() {
-        // Sort by date
-        adjustments.sort(function(a, b) {
-            return new Date(b.createdAt) - new Date(a.createdAt);
-        });
-        
-        renderAdjustmentsTable(adjustments.slice(0, 20));
-    }).fail(function() {
-        $('#adjustments-table').html('<tr><td colspan="7" style="text-align: center; color: var(--danger);">Error loading adjustments</td></tr>');
-    });
-}
+	function loadProducts() {
+		$.ajax({
+			url : '/inventory-management/api/products?limit=1000',
+			type : 'GET',
+			success : function(products) {
+				allProducts = products;
+				renderProductDropdown(products);
+				updateStats(products);
+			},
+			error : function() {
+				showMessage('Error loading products', 'danger');
+			}
+		});
+	}
 
-function renderAdjustmentsTable(adjustments) {
-    var tbody = $('#adjustments-table');
-    tbody.empty();
-    
-    if (adjustments.length === 0) {
-        tbody.html('<tr><td colspan="7" style="text-align: center; padding: 40px; color: #858796;">No adjustments found</td></tr>');
-        return;
-    }
-    
-    adjustments.forEach(function(adj) {
-        var date = new Date(adj.createdAt).toLocaleString();
-        var badgeClass = adj.changeType === 'ADD' ? 'badge-add' : 
-                        (adj.changeType === 'REMOVE' ? 'badge-remove' : 'badge-adjust');
-        var changedBy = (adj.changedBy && adj.changedBy.username) ? adj.changedBy.username : 'System';
-        var noteText = adj.note ? escapeHtml(adj.note) : '-';
-        
-        var row = '<tr>' +
-                  '<td>' + date + '</td>' +
-                  '<td>' + escapeHtml(adj.productName) + '</td>' +
-                  '<td><span class="badge ' + badgeClass + '">' + adj.changeType + '</span></td>' +
-                  '<td>' + adj.quantity + '</td>' +
-                  '<td><strong>' + adj.resultingStock + '</strong></td>' +
-                  '<td>' + escapeHtml(changedBy) + '</td>' +
-                  '<td>' + noteText + '</td>' +
-                  '</tr>';
-        tbody.append(row);
-    });
-}
+	function renderProductDropdown(products) {
+		var select = $('#product-select');
+		select.html('<option value="">-- Select a Product --</option>');
 
-function showMessage(message, type) {
-    var alertClass = 'alert-' + type;
-    var icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-    
-    var html = '<div class="alert ' + alertClass + '">' +
-               '<i class="fas ' + icon + '"></i>' +
-               '<div>' + message + '</div>' +
-               '</div>';
-    
-    $('#adjust-message').html(html);
-    
-    setTimeout(function() {
-        $('#adjust-message').fadeOut(function() {
-            $(this).empty().show();
-        });
-    }, 5000);
-}
+		products.forEach(function(p) {
+			var stockInfo = ' (Stock: ' + p.currentStock + ')';
+			select.append('<option value="' + p.id + '">' + escapeHtml(p.name)
+					+ ' - ' + escapeHtml(p.sku) + stockInfo + '</option>');
+		});
+	}
 
-function escapeHtml(text) {
-    if (!text) return '';
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
+	function updateStats(products) {
+		var total = products.length;
+		var low = products.filter(function(p) {
+			return p.currentStock <= 10;
+		}).length;
+		$('#stat-total').text(total);
+		$('#stat-low').text(low);
+	}
+
+	function refreshProducts() {
+		loadProducts();
+		showMessage('Products refreshed!', 'success');
+	}
+
+	function adjustInventory() {
+		var productId = $('#product-select').val();
+		var changeType = $('#change-type').val();
+		var quantity = $('#quantity').val();
+		var note = $('#note').val();
+
+		if (!productId) {
+			showMessage('Please select a product', 'danger');
+			return;
+		}
+
+		if (!changeType) {
+			showMessage('Please select a change type', 'danger');
+			return;
+		}
+
+		if (!quantity || quantity < 0) {
+			showMessage('Please enter a valid quantity', 'danger');
+			return;
+		}
+
+		var data = {
+			productId : parseInt(productId),
+			changeType : changeType,
+			quantity : parseInt(quantity),
+			note : note
+		};
+
+		$.ajax({
+			url : '/inventory-management/api/admin/inventory/manageInventory',
+			type : 'POST',
+			contentType : 'application/json',
+			data : JSON.stringify(data),
+			success : function(result) {
+				showMessage('Stock adjusted successfully! New stock: '
+						+ result.resultingStock, 'success');
+
+				// Reset form
+				$('#adjust-form')[0].reset();
+				$('.type-option').removeClass('selected');
+				$('#current-stock-display').slideUp();
+
+				// Reload data
+				loadProducts();
+			},
+			error : function(xhr) {
+				var errorMsg = 'Error adjusting inventory';
+				if (xhr.responseJSON && xhr.responseJSON.message) {
+					errorMsg = xhr.responseJSON.message;
+				}
+				showMessage(errorMsg, 'danger');
+			}
+		});
+	}
+
+	function showMessage(message, type) {
+		var alertClass = 'alert-' + type;
+		var icon = type === 'success' ? 'fa-check-circle'
+				: 'fa-exclamation-circle';
+
+		var html = '<div class="alert ' + alertClass + '">'
+				+ '<i class="fas ' + icon + '"></i>' + '<div>' + message
+				+ '</div>' + '</div>';
+
+		$('#adjust-message').html(html);
+
+		setTimeout(function() {
+			$('#adjust-message').fadeOut(function() {
+				$(this).empty().show();
+			});
+		}, 5000);
+	}
+
+	function escapeHtml(text) {
+		if (!text)
+			return '';
+		var div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
 </script>
 
 <%@ include file="/WEB-INF/views/fragments/footer.jsp" %>

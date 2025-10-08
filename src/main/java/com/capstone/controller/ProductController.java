@@ -244,19 +244,19 @@ public class ProductController {
     // -------------------------
     // PUT /api/admin/products/{id} (Admin updates any product)
     // -------------------------
-    @PutMapping("/admin/products/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Product updateByAdmin(@PathVariable Long id, @RequestBody ProductDTO dto) {
-        Product p = productService.getById(id);
-        if(p == null) throw new RuntimeException("Product not found");
-
-        p.setName(dto.getName());
-        p.setDescription(dto.getDescription());
-        p.setPrice(dto.getPrice());
-        if(dto.getCurrentStock() != null) p.setCurrentStock(dto.getCurrentStock());
-        productService.createOrUpdate(p);
-        return p;
-    }
+//    @PutMapping("/admin/products/{id}")
+//    @PreAuthorize("hasRole('ADMIN')")
+//    public Product updateByAdmin(@PathVariable Long id, @RequestBody ProductDTO dto) {
+//        Product p = productService.getById(id);
+//        if(p == null) throw new RuntimeException("Product not found");
+//
+//        p.setName(dto.getName());
+//        p.setDescription(dto.getDescription());
+//        p.setPrice(dto.getPrice());
+//        if(dto.getCurrentStock() != null) p.setCurrentStock(dto.getCurrentStock());
+//        productService.createOrUpdate(p);
+//        return p;
+//    }
 
     // -------------------------
     // DELETE /api/admin/products/{id} (Admin deletes)

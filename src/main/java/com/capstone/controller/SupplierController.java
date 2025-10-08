@@ -71,6 +71,7 @@ import org.springframework.http.HttpStatus; // Import HttpStatus
 
 import java.util.List;
 
+
 @RestController
 @RequestMapping("/api")
 public class SupplierController {
@@ -86,7 +87,10 @@ public class SupplierController {
         // Return 200 OK
         return ResponseEntity.ok(supplierService.getAllSuppliers());
     }
-
+    
+    
+    
+    
     @GetMapping("/suppliers/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','SUPPLIER')")
     public ResponseEntity<SupplierDTO> getSupplier(@PathVariable Long id) {

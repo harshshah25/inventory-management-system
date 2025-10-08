@@ -288,12 +288,8 @@
             <h1>My Products</h1>
         </div>
         <div class="top-bar-actions">
-            <i class="fas fa-search" style="color: #7F8C8D; cursor: pointer;"></i>
-            <i class="fas fa-bell" style="color: #7F8C8D; cursor: pointer;"></i>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">
-                    S
-                </div>
+                
                 <span style="font-weight: 600;">Supplier</span>
             </div>
         </div>

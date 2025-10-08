@@ -300,10 +300,6 @@ loadSuppliers();
 		</div>
 	</div>
 
-	<div style="margin-top: 10px;">
-  <h1 style="margin: 0;">Admin Dashboard</h1>
-  <p style="color: #858796; margin-top: 5px;">Welcome back, Administrator</p>
-</div>
 	
 
 	<div class="stats-row">
@@ -340,32 +336,7 @@ loadSuppliers();
 				</div>
 			</div>
 
-			<div class="card">
-				<div class="card-header">
-					<h6>
-						<i class="fas fa-history"></i> Recent Changes
-					</h6>
-				</div>
-				<div class="card-body">
-					<div class="table-container">
-						<table>
-							<thead>
-								<tr>
-									<th>Product</th>
-									<th>Type</th>
-									<th>Qty</th>
-									<th>Result</th>
-								</tr>
-							</thead>
-							<tbody id="recent-changes">
-								<tr>
-									<td colspan="4" style="text-align: center;">Loading...</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
+			
 		</div>
 
 		<div>
@@ -554,7 +525,7 @@ function renderChart(products) {
     var ctx = document.getElementById('inventoryChart').getContext('2d');
     var data = {};
     products.forEach(function(p) {
-        var sup = (p.supplier && p.supplier.name) ? p.supplier.name : 'Unknown';
+        var sup = (p.supplier && p.supplier.companyName) ? p.supplier.companyName : 'Unknown';
         if (!data[sup]) data[sup] = {in: 0, low: 0, out: 0};
         if (p.currentStock === 0) data[sup].out++;
         else if (p.currentStock <= 10) data[sup].low++;

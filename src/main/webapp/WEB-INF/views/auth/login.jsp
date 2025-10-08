@@ -294,32 +294,51 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         </div>
     </div>
 
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value;
+   <script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-            const res = await fetch(window.location.origin + '<c:url value="/inventory-management/api/auth/login"/>'.replace('/inventory-management',''), {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const msgDiv = document.getElementById('msg');
+
+        try {
+            const res = await fetch('/inventory-management/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
             });
 
-            if(!res.ok) {
-                const msgDiv = document.getElementById('msg');
+            if (!res.ok) {
                 msgDiv.innerText = "Invalid credentials";
                 msgDiv.classList.add('show');
                 return;
             }
+
             const data = await res.json();
+
             // Clear any previous error messages
-            document.getElementById('msg').classList.remove('show');
-            
+            msgDiv.classList.remove('show');
+
+            // Store JWT and role in localStorage
+            localStorage.setItem('jwtToken', data.token);
+            localStorage.setItem('userRole', data.role);
+
             // Redirect based on role
-            if(data.role === 'ADMIN') window.location.href = '<c:url value="/admin/home"/>';
-            else window.location.href = '<c:url value="/supplier/home"/>';
-        });
-    </script>
+            const basePath = window.location.origin;
+            console.log(basePath);
+            if (data.role === 'ADMIN') {
+                window.location.href = basePath + '/inventory-management/admin/home';
+            } else {
+                window.location.href = basePath + '/inventory-management/supplier/home';
+            }
+
+        } catch (error) {
+            msgDiv.innerText = "Login failed. Please try again.";
+            msgDiv.classList.add('show');
+            console.error('Login error:', error);
+        }
+    });
+</script>
 </body>
 </html>

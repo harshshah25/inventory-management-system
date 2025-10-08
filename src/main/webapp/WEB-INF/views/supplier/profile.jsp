@@ -433,9 +433,7 @@
                         </div>
                         
                         <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" onclick="$('#password-form')[0].reset()">
-                                <i class="fas fa-times"></i> Cancel
-                            </button>
+
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-key"></i> Change Password
                             </button>

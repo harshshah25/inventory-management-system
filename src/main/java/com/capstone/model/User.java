@@ -28,9 +28,11 @@ public class User {
     @Column(name="created_at", nullable=false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    
+    @Column(length=15)
+    private String phone;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+
+	@ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier; 
 
@@ -96,6 +98,14 @@ public class User {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
+	}
+	
+	public String getPhone() {
+		return phone;
+	}
+	
+	public void setPhone(String phone) {
+		this.phone = phone;
 	}
 
 //	@Override
