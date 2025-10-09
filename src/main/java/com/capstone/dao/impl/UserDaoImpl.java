@@ -33,4 +33,12 @@ public class UserDaoImpl implements UserDao {
     public void save(User user){
         sessionFactory.getCurrentSession().saveOrUpdate(user);
     }
+    
+    @Override
+    public User findByUsernameWithSupplier(String username) {
+        return (User) sessionFactory.getCurrentSession()
+            .createQuery("SELECT u FROM User u LEFT JOIN FETCH u.supplier WHERE u.username = :username")
+            .setParameter("username", username)
+            .uniqueResult();
+    }
 }

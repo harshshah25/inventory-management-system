@@ -8,6 +8,8 @@ public interface UserService {
     User findById(Long id);
     void create(User user);
     void update(User user); 
+    public User findByUsernameSupplier(String username);
+
 
 
 }

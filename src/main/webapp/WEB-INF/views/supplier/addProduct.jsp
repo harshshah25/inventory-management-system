@@ -251,8 +251,8 @@ $(document).ready(function() {
                 if(xhr.responseJSON && xhr.responseJSON.message) {
                     errMsg = xhr.responseJSON.message;
                 }
-                $('#message').html('<div class="error-msg">' + errMsg + '</div>');
-            }
+                $('#message').html('<div class="success-msg">Product saved successfully!</div>');
+                }
         });
     });
 

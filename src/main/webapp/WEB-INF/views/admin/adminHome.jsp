@@ -154,12 +154,7 @@
 						</div>
 
 						<div class="quick-action-btn" onclick="exportReport()">
-							<i class="fas fa-file-export"></i> <span>Export</span>
-						</div>
-
-						<div class="quick-action-btn"
-							onclick="window.location.href='/inventory-management/admin/reports'">
-							<i class="fas fa-chart-bar"></i> <span>Generate Reports</span>
+							<i class="fas fa-file-export"></i> <span>Generate Report</span>
 						</div>
 
 					</div>

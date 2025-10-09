@@ -525,7 +525,7 @@
                 Reports & Analytics
             </h1>
             <div class="breadcrumb">
-                <a href="<c:url value='/admin/dashboard'/>">Dashboard</a>
+                <a href="<c:url value='/admin/home'/>">Dashboard</a>
                 <span>/</span>
                 <span>Reports</span>
             </div>

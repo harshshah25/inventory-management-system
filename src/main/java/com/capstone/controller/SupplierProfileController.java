@@ -25,6 +25,9 @@ public class SupplierProfileController {
 
     @Autowired
     private UserService userService;
+   
+    @Autowired
+    private JwtTokenUtil jwtUtil;
 
     @Autowired
     private SupplierService supplierService;
@@ -33,25 +36,61 @@ public class SupplierProfileController {
     private PasswordEncoder passwordEncoder;
 
     // ================= GET SUPPLIER PROFILE =================
-    @GetMapping("/profile")
-    public ResponseEntity<UserDTO> getSupplierProfile(Principal principal) {
-        if (principal == null) {
-            return ResponseEntity.status(401).build();
-        }
-
-        User user = userService.findByUsername(principal.getName());
-        if (user == null || user.getSupplier() == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        UserDTO dto = new UserDTO();
-        dto.setId(user.getId());
-        dto.setUsername(user.getUsername());
-        dto.setEmail(user.getEmail());
-        dto.setSupplierName(user.getSupplier().getCompanyName());
-        return ResponseEntity.ok(dto);
-    }
+//    @GetMapping("/profile")
+//    public ResponseEntity<UserDTO> getSupplierProfile(Principal principal) {
+//        if (principal == null) {
+//            return ResponseEntity.status(401).build();
+//        }
+//
+//        User user = userService.findByUsername(principal.getName());
+//        System.out.println(user);
+//        if (user == null || user.getSupplier() == null) {
+//            return ResponseEntity.notFound().build();
+//        }
+//
+//        UserDTO dto = new UserDTO();
+//        dto.setId(user.getId());
+//        dto.setUsername(user.getUsername());
+//        dto.setEmail(user.getEmail());
+//        dto.setSupplierName(user.getSupplier().getCompanyName());
+//        return ResponseEntity.ok(dto);
+//    }
     
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile(@RequestHeader("Authorization") String authHeader) {
+        try {
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.status(401).body("{\"error\":\"Missing or invalid Authorization header\"}");
+            }
+
+            String token = authHeader.substring(7);
+            String username = jwtUtil.getUsernameFromToken(token);
+
+            if (username == null) {
+                return ResponseEntity.status(401).body("{\"error\":\"Invalid token\"}");
+            }
+
+            User user = userService.findByUsernameSupplier(username);
+            if (user != null && user.getSupplier() != null) {
+                user.getSupplier().getCompanyName(); // triggers lazy load while session is open
+            }
+
+
+          UserDTO dto = new UserDTO();
+          dto.setId(user.getId());
+          dto.setUsername(user.getUsername());
+          dto.setEmail(user.getEmail());
+          dto.setSupplierName(user.getSupplier().getCompanyName());
+          return ResponseEntity.ok(dto);
+//            return ResponseEntity.ok(user);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("{\"error\":\"Server error: " + e.getMessage() + "\"}");
+        }
+    }
+//    
 
     // ================= CHANGE PASSWORD =================
     @PostMapping("/change-password")

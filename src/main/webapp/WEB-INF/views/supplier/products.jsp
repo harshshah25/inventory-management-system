@@ -271,13 +271,10 @@
     <div class="sidebar-icon active" title="Products">
         <i class="fas fa-box"></i>
     </div>
-    <div class="sidebar-icon" onclick="window.location.href='/inventory-management/supplier/inventory'" title="Inventory">
-        <i class="fas fa-chart-line"></i>
-    </div>
     <div class="sidebar-icon" onclick="window.location.href='/inventory-management/supplier/profile'" title="Profile">
         <i class="fas fa-user-cog"></i>
     </div>
-    <div class="sidebar-icon" onclick="window.location.href='/inventory-management/supplier/home'" title="Dashboard" style="margin-top: auto;">
+    <div class="sidebar-icon" onclick="window.location.href='/inventory-management/supplier/home'" title="Dashboard">
         <i class="fas fa-home"></i>
     </div>
 </div>

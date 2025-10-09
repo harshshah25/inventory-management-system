@@ -22,14 +22,12 @@ public class ReportController {
     @Autowired
     private ReportService reportService;
 
-    // Display Reports Page
     @GetMapping("/reports")
     public String showReportsPage(Model model) {
         model.addAttribute("reportTypes", reportService.getAvailableReportTypes());
         return "admin/reports";
     }
 
-    // Generate Report
     @PostMapping("/reports/generate")
     public String generateReport(@RequestParam("reportType") String reportType,
                                  @RequestParam(value = "fromDate", required = false) String fromDate,
@@ -42,7 +40,6 @@ public class ReportController {
         return "admin/reports";
     }
 
-    // Optional: Download as CSV
     @GetMapping("/reports/download")
     public void downloadReport(@RequestParam("reportType") String reportType,
                                HttpServletResponse response) throws IOException {

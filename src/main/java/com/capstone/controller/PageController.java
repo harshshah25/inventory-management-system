@@ -54,6 +54,6 @@ public class PageController {
         if (session != null) {
             session.invalidate(); // invalidate session
         }
-        return "redirect:/login"; // redirect to login page
+        return "redirect:/login"; 
     }
 }

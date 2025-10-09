@@ -2,8 +2,12 @@ package com.capstone.controller;
 
 
 import com.capstone.model.User;
+import com.capstone.security.JwtTokenUtil;
 import com.capstone.service.UserService;
 import com.capstone.dto.PasswordChangeDTO;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,11 +25,15 @@ public class UserController {
 
 
     @GetMapping("/current")
-    public User getCurrentUser(Authentication auth) {
-        if (auth == null || auth.getName() == null) {
-            throw new RuntimeException("User not authenticated");
-        }
-        return userService.findByUsername(auth.getName());
+    public User getCurrentUser( HttpServletRequest request) {
+    	
+		String token = request.getHeader("Authorization").replace("Bearer ", "");
+		String username = JwtTokenUtil.getUsernameFromToken(token);
+
+//        if (auth == null || auth.getName() == null) {
+//            throw new RuntimeException("User not authenticated");
+//        }
+        return userService.findByUsername(username);
     }
     
     @PostMapping("/change-password")
@@ -37,12 +45,10 @@ public class UserController {
             throw new RuntimeException("User not found");
         }
         
-        // Verify current password
         if (!passwordEncoder.matches(dto.getCurrentPassword(), user.getPassword())) {
             throw new RuntimeException("Current password is incorrect");
         }
         
-        // Update to new password
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         userService.update(user);
         

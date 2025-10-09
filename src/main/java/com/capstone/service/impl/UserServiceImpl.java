@@ -33,4 +33,10 @@ public class UserServiceImpl implements UserService {
     public void update(User user) {
         userDao.save(user);
     }
+	
+	@Override
+	public User findByUsernameSupplier(String username) {
+	    return userDao.findByUsernameWithSupplier(username);
+	}
+
 }

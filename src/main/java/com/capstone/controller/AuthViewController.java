@@ -14,19 +14,16 @@ public class AuthViewController {
     @Autowired private UserService userService;
     @Autowired private PasswordEncoder passwordEncoder;
 
-    // Login page (choose role)
     @GetMapping("/login")
     public String loginPage() {
-        return "auth/login";  // /WEB-INF/views/auth/login.jsp
+        return "auth/login";  
     }
 
-    // Register page (choose role)
     @GetMapping("/register")
     public String registerPage() {
-        return "auth/register"; // /WEB-INF/views/auth/register.jsp
+        return "auth/register"; 
     }
 
-    // Handle Register
     @PostMapping("/register")
     public String registerUser(@RequestParam String username,
                                @RequestParam String password,
@@ -47,7 +44,6 @@ public class AuthViewController {
         return "auth/login";
     }
 
-    // Handle Login
     @PostMapping("/login")
     public String loginUser(@RequestParam String username,
                             @RequestParam String password,

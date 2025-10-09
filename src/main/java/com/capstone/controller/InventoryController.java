@@ -31,10 +31,6 @@ public class InventoryController {
 	@PostMapping("/manageInventory")
 	@PreAuthorize("hasRole('ADMIN')")
 	public InventoryRecord adjust(@RequestBody InventoryDTO dto, Authentication auth, HttpServletRequest request) {
-//	    if (auth == null) {
-//	        throw new RuntimeException("Authentication is null — JWT not processed!");
-//	    }
-//		
 		String token = request.getHeader("Authorization").replace("Bearer ", "");
 		String username = JwtTokenUtil.getUsernameFromToken(token);
 

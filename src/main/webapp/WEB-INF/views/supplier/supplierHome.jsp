@@ -314,18 +314,7 @@
         color: var(--dark-text);
     }
     
-    .search-box {
-        padding: 10px 15px;
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        width: 250px;
-        font-size: 0.9rem;
-    }
     
-    .search-box:focus {
-        outline: none;
-        border-color: var(--primary-blue);
-    }
     
     @media (max-width: 768px) {
         .container-main {
@@ -398,7 +387,6 @@
         <div class="card-header">
             <h3><i class="fas fa-boxes"></i> My Products</h3>
             <div>
-                <input type="text" class="search-box" id="product-search" placeholder="Search products...">
                 <a href="/inventory-management/supplier/products/new" class="btn btn-primary">
                     <i class="fas fa-plus"></i> New Product
                 </a>
@@ -462,17 +450,12 @@ var allProducts = [];
 var currentSupplierId = null;
 
 $(document).ready(function() {
-    getCurrentUser();
+    <%--
+	getCurrentUser();
+    --%>
     loadSupplierProducts();
     
-    // Search functionality
-    $('#product-search').on('keyup', function() {
-        var term = $(this).value.toLowerCase();
-        var filtered = term ? allProducts.filter(function(p) {
-            return p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term);
-        }) : allProducts;
-        renderProductsTable(filtered);
-    });
+    
 });
 
 <%--

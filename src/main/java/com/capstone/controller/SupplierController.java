@@ -9,10 +9,10 @@ import com.capstone.service.SupplierService;
 import com.capstone.service.UserService;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity; // Import ResponseEntity
+import org.springframework.http.ResponseEntity; 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus; // Import HttpStatus
+import org.springframework.http.HttpStatus; 
 
 import java.util.List;
 
@@ -54,7 +54,6 @@ public class SupplierController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SupplierDTO> createSupplier(@RequestBody SupplierDTO dto) {
         SupplierDTO newSupplier = supplierService.createSupplier(dto);
-        // Return 201 CREATED
         return new ResponseEntity<>(newSupplier, HttpStatus.CREATED);
     }
 
@@ -62,7 +61,6 @@ public class SupplierController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SupplierDTO> updateSupplier(@PathVariable Long id, @RequestBody SupplierDTO dto) {
         SupplierDTO updatedSupplier = supplierService.updateSupplier(id, dto);
-        // Return 200 OK
         return ResponseEntity.ok(updatedSupplier);
     }
 
@@ -70,11 +68,9 @@ public class SupplierController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteSupplier(@PathVariable Long id) {
         supplierService.deleteSupplier(id);
-        // Return 204 NO CONTENT
         return ResponseEntity.noContent().build();
     }
     
- // --- Supplier Inventory Overview (for Supplier Portal) ---
 
 
     @GetMapping("/supplier/inventory")
@@ -92,7 +88,6 @@ public class SupplierController {
 
             String username = JwtTokenUtil.getUsernameFromToken(token);
 
-            // ✅ Use UserService instead
             User user = userService.findByUsername(username);
             if (user == null || user.getSupplier() == null) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
